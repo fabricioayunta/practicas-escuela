@@ -71,6 +71,23 @@ function rel_entero($valor)
     return 0;
 }
 
+/*
+   Token de seguridad (CSRF) del formulario de relevamiento.
+   Usa la misma clave de sesión que el resto del módulo ("csrf_token"),
+   con token_formulario() y token_valido() de funciones.php.
+*/
+function campo_csrf()
+{
+    return '<input type="hidden" name="csrf_token" value="' . e(token_formulario("csrf_token")) . '">';
+}
+
+function verificar_csrf()
+{
+    if (!token_valido("csrf_token")) {
+        mostrar_error("El formulario venció o no es válido. Vuelva a abrir el relevamiento.", "relevamiento.php");
+    }
+}
+
 /* Fecha y hora legibles: 07/10/2026 14:05 */
 function fecha_hora($valor)
 {
