@@ -51,7 +51,7 @@ include __DIR__ . "/../includes/cabecera.php";
 </div>
 
 <div class="tabla-responsive">
-    <table>
+    <table class="tabla-prestamos">
         <thead>
             <tr>
                 <th>N.º</th>

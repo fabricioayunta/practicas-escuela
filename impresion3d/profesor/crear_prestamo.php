@@ -16,7 +16,8 @@ include "../includes/cabecera.php";
 
 <div class="encabezado-pagina">
     <h1>Pedir un insumo</h1>
-    <p>El préstamo queda registrado a su nombre: <?php echo e($_SESSION["pi_nombre"] . " " . $_SESSION["pi_apellido"]); ?>.</p>
+    <p>El pedido queda a su nombre: <?php echo e($_SESSION["pi_nombre"] . " " . $_SESSION["pi_apellido"]); ?>.
+        Queda <strong>por retirar</strong> hasta que lo busque con el EMATP.</p>
 </div>
 
 <div class="tarjeta">

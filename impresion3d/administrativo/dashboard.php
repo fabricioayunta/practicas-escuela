@@ -14,8 +14,10 @@ $unidades       = contar($conexion, "SELECT COALESCE(SUM(cantidad), 0) AS total 
 $sinStock       = contar($conexion, "SELECT COUNT(*) AS total FROM repuestos WHERE cantidad = 0");
 
 /* Préstamos de insumos */
+$pedidosPorRetirar   = contar($conexion, "SELECT COUNT(*) AS total FROM prestamos_insumos WHERE estado = 'Por retirar'");
 $prestamosPendientes = contar($conexion, "SELECT COUNT(*) AS total FROM prestamos_insumos WHERE estado = 'Pendiente'");
 $prestamosDevueltos  = contar($conexion, "SELECT COUNT(*) AS total FROM prestamos_insumos WHERE estado = 'Devuelto'");
+$devueltosConDanios  = contar($conexion, "SELECT COUNT(*) AS total FROM prestamos_insumos WHERE condicion_devolucion = 'Con daños'");
 
 /* Usuarios con acceso a este módulo (2 = Máquinas de Impresión 3D) */
 $sqlUsuarios = "SELECT COUNT(*) AS total
@@ -59,6 +61,10 @@ include "../includes/cabecera.php";
 <h2>Préstamos de insumos</h2>
 
 <div class="cards">
+    <div class="card azul">
+        <h3>Pedidos por retirar</h3>
+        <div class="numero"><?php echo $pedidosPorRetirar; ?></div>
+    </div>
     <div class="card naranja">
         <h3>Pendientes de devolución</h3>
         <div class="numero"><?php echo $prestamosPendientes; ?></div>
@@ -66,6 +72,10 @@ include "../includes/cabecera.php";
     <div class="card verde">
         <h3>Devueltos</h3>
         <div class="numero"><?php echo $prestamosDevueltos; ?></div>
+    </div>
+    <div class="card rojo">
+        <h3>Devueltos con daños</h3>
+        <div class="numero"><?php echo $devueltosConDanios; ?></div>
     </div>
 </div>
 
