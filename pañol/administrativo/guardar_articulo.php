@@ -13,7 +13,7 @@ if (
 }
 
 /* Conexión a la base de datos */
-require_once("../conexion/conexion.php");
+require_once __DIR__ . "/../conexion/conexion.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: crear_articulo.php");

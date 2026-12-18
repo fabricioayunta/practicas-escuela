@@ -5,6 +5,7 @@
 </footer>
 
 <?php include __DIR__ . "/../../laboratorios/includes/tablas_moviles.php"; ?>
+<?php include __DIR__ . "/../../laboratorios/includes/ver_contrasena.php"; ?>
 
 </body>
 </html>

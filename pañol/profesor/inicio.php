@@ -6,12 +6,12 @@ if (!isset($_SESSION["panol_id_usuario"]) || ($_SESSION["panol_id_rol"] ?? 0) !=
     exit();
 }
 
-require_once "../conexion/conexion.php";
+require_once __DIR__ . "/../conexion/conexion.php";
 
 $titulo = "Panel del profesor";
 $menu   = "profesor";
 
-include "../includes/cabecera.php";
+include __DIR__ . "/../includes/cabecera.php";
 ?>
 
 <div class="encabezado-pagina">
@@ -33,4 +33,4 @@ include "../includes/cabecera.php";
 
 </div>
 
-<?php include "../includes/pie.php"; ?>
+<?php include __DIR__ . "/../includes/pie.php"; ?>

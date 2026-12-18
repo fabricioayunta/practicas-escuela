@@ -28,7 +28,7 @@ include "../includes/cabecera.php";
 
     <a class="opcion-grande" href="computadoras.php">
         <strong>Computadoras</strong>
-        <span>Ver y editar los componentes de cada computadora.</span>
+        <span>Agregar o eliminar computadoras y editar sus componentes.</span>
     </a>
 
     <a class="opcion-grande" href="relevamientos.php">

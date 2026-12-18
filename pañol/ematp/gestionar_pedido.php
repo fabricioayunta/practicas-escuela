@@ -6,7 +6,7 @@ if (!isset($_SESSION["panol_id_usuario"]) || (int)($_SESSION["panol_id_rol"] ?? 
     exit();
 }
 
-require_once "../conexion/conexion.php";
+require_once __DIR__ . "/../conexion/conexion.php";
 
 /* Marcar un pedido como retirado o cancelarlo */
-include "../includes/accion_pedido.php";
+include __DIR__ . "/../includes/accion_pedido.php";
