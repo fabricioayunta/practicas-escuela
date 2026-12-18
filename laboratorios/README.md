@@ -147,5 +147,5 @@ La sesión expiró o no iniciaste sesión. Volvé a ingresar desde `http://local
 ## Notas
 
 - Las contraseñas se guardan con hash (`password_hash`), nunca en texto plano.
-- Los archivos `hash.php` y `rol.php` son scripts auxiliares de desarrollo (para verificar un hash y crear usuarios iniciales). Conviene **eliminarlos** si el sistema se publica fuera de la red local.
+- Los scripts auxiliares de desarrollo `hash.php` y `rol.php` se eliminaron: `rol.php` creaba usuarios (incluido un administrador) sin pedir sesión, y el sistema está publicado. Los usuarios se crean desde **Usuarios → Crear**.
 - Proyecto de prácticas escolares, pensado para uso local.

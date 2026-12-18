@@ -92,6 +92,7 @@ include "../includes/cabecera.php";
 <div class="barra-acciones">
     <a class="btn btn-secundario" href="computadoras.php?laboratorio=<?php echo e($pc["id_laboratorio"]); ?>">← Volver a las computadoras</a>
     <a class="btn" href="editar_componentes.php?id=<?php echo (int)$id; ?>">Editar componentes</a>
+    <a class="btn btn-secundario" href="historial_relevamientos_pc.php?id=<?php echo (int)$id; ?>">Historial de relevamientos</a>
 </div>
 
 <div class="tarjeta">
@@ -127,6 +128,8 @@ include "../includes/cabecera.php";
         <form class="formulario" action="cambiar_estado.php" method="POST"
               onsubmit="return confirm('¿Seguro que desea dar de baja esta computadora?');">
 
+        <?php echo campo_csrf(); ?>
+
             <input type="hidden" name="id_computadora" value="<?php echo (int)$id; ?>">
             <input type="hidden" name="nuevo_estado" value="Baja">
 
@@ -144,6 +147,8 @@ include "../includes/cabecera.php";
         <p>Esta computadora está fuera de servicio. Cuando vuelva a funcionar, puede darla de alta.</p>
 
         <form class="formulario" action="cambiar_estado.php" method="POST">
+
+        <?php echo campo_csrf(); ?>
 
             <input type="hidden" name="id_computadora" value="<?php echo (int)$id; ?>">
             <input type="hidden" name="nuevo_estado" value="Alta">

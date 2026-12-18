@@ -37,9 +37,24 @@ a Herramientas.
 | Email | Contraseña | Rol | Módulos a los que entra |
 |---|---|---|---|
 | admin@gmail.com | 12345678 | Administrativo | Laboratorios, Máquinas de Impresión 3D, Herramientas |
-| ematp@gmail.com | 123456 | EMATP | Laboratorios, Máquinas de Impresión 3D |
-| profe@gmail.com | 123456 | Profesor | Laboratorios |
-| profe2@gmail.com | 12345678 | Profesor | Laboratorios |
+| ematp@gmail.com | 12345678 | EMATP | Laboratorios, Máquinas de Impresión 3D |
+| profe@gmail.com | 12345678 | Profesor | Laboratorios |
+| profe2@gmail.com | 12345678 | Profesor | Laboratorios (no viene en el `.sql`: se crea desde Usuarios) |
+
+Son las contraseñas de la base que se importa desde `inventariocomputadorasA.sql`.
+Para probar el EMATP o el profesor en Herramientas, el administrativo tiene que
+marcarles ese módulo en **Usuarios → Editar**.
+
+### Si la base ya estaba instalada
+
+Las bases instaladas antes de estos cambios necesitan columnas nuevas. **Antes de
+subir los archivos nuevos**, ejecutar en phpMyAdmin (pestaña SQL):
+
+- `actualizar_relevamientos.sql` (relevamientos de laboratorios), si todavía no se ejecutó.
+- `actualizar_prestamos.sql` (retiro de pedidos y estado de la devolución en Herramientas,
+  fecha estimada de devolución en Máquinas de Impresión 3D).
+
+Los dos solo agregan columnas y se pueden ejecutar más de una vez.
 
 ---
 
@@ -126,7 +141,12 @@ el renombrado no rompió nada.
 
 - **Alta de artículos** (y edición).
 - **Préstamo de artículos** a una persona.
-- **Devolución** del artículo prestado.
+- **Pedidos de los profesores**: el profesor pide desde el sitio y el pedido queda
+  **Por retirar** (las unidades quedan reservadas). Cuando se lo lleva, el EMATP marca
+  **Ya lo retiró** y pasa a **Pendiente de devolución**. Un pedido sin retirar se puede
+  cancelar (el EMATP, el administrativo o el mismo profesor).
+- **Devolución** del artículo prestado: se indica si volvió **en condiciones** o **con
+  daños**, y en ese caso hay que describir qué vino roto.
 - **Baja de artículos**: el artículo pasa a estado `Baja` y deja de aparecer entre
   los prestables, igual que hacen las computadoras en el módulo de Laboratorios.
   También se puede eliminar del todo, salvo que tenga préstamos registrados.
@@ -150,7 +170,7 @@ Tablas nuevas:
 | `prestamos_insumos` | Entregas de insumos informáticos y su devolución |
 | `repuestos` | Stock de repuestos informáticos |
 | `articulos` | Herramientas y artículos que se prestan |
-| `prestamos_articulos` | Préstamos de artículos y su devolución |
+| `prestamos_articulos` | Préstamos y pedidos de artículos: retiro, devolución y si volvió con daños |
 
 Todas con el mismo estilo del dump original: motor InnoDB, charset `utf8mb4`,
 claves primarias y foráneas declaradas con `ALTER TABLE` al final del archivo.
@@ -222,8 +242,8 @@ entre módulos es lo que pueden hacer el EMATP y el profesor:
 | | Laboratorios | Máquinas de Impresión 3D | Herramientas |
 |---|---|---|---|
 | **Administrativo** | Resumen, Usuarios, Laboratorios, Computadoras, Tickets | Resumen, Usuarios, Repuestos (ABM), Préstamos de insumos (ver todos, registrar, devolver, eliminar) | Resumen, Usuarios, Artículos (ABM, alta/baja), Préstamos (ver todos, registrar, devolver) |
-| **EMATP** | Gestionar tickets, componentes y alta/baja de PCs | Registrar entregas y devoluciones de insumos, actualizar el stock de repuestos | Registrar préstamos y devoluciones, consultar artículos |
-| **Profesor** | Crear tickets y ver los propios | Pedir insumos a su nombre y ver sus préstamos | Pedir artículos disponibles a su nombre y ver sus préstamos |
+| **EMATP** | Gestionar tickets, componentes y alta/baja de PCs, ver relevamientos | Registrar entregas y devoluciones de insumos, actualizar el stock de repuestos | Entregar pedidos (marcar retirado o cancelar), registrar préstamos y devoluciones (con su estado), consultar artículos |
+| **Profesor** | Crear tickets y ver los propios, relevar laboratorios | Pedir insumos a su nombre y ver sus préstamos | Pedir artículos disponibles a su nombre, cancelar pedidos sin retirar y ver sus préstamos |
 
 Los accesos se asignan desde **Usuarios → Crear / Editar** de cualquiera de los tres
 módulos, con casillas de verificación. El listado de usuarios muestra una columna

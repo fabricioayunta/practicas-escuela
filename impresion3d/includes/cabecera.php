@@ -23,6 +23,8 @@ $versionEstilos = is_file($archivoEstilos) ? filemtime($archivoEstilos) : "";
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo e($titulo); ?> · Mesa de Ayuda de Máquinas de Impresión 3D</title>
     <link rel="stylesheet" href="<?php echo e($base); ?>css/estilos.css?v=<?php echo e($versionEstilos); ?>">
+    <link rel="icon" href="<?php echo e($base); ?>../laboratorios/img/favicon.ico">
+    <link rel="apple-touch-icon" href="<?php echo e($base); ?>../laboratorios/img/apple-touch-icon.png">
 </head>
 <body class="<?php echo $menu === "" ? "sin-menu" : ""; ?>">
 

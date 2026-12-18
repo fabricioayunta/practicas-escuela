@@ -13,6 +13,9 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit();
 }
 
+/* Token de seguridad del formulario */
+verificar_csrf();
+
 $id_usuario = (int)$_SESSION["id_usuario"];
 
 

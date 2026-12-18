@@ -14,7 +14,7 @@ if (($_SERVER["REQUEST_METHOD"] ?? "") !== "POST") {
     exit();
 }
 
-verificar_csrf();
+verificar_csrf("relevamiento.php");
 
 /*
    El responsable del relevamiento es SIEMPRE quien inició sesión.

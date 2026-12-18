@@ -20,6 +20,8 @@ $versionEstilos = is_file($archivoEstilos) ? filemtime($archivoEstilos) : "";
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo e($titulo); ?> · Mesa de Ayuda de Laboratorios</title>
     <link rel="stylesheet" href="<?php echo e($base); ?>css/estilos.css?v=<?php echo e($versionEstilos); ?>">
+    <link rel="icon" href="<?php echo e($base); ?>img/favicon.ico">
+    <link rel="apple-touch-icon" href="<?php echo e($base); ?>img/apple-touch-icon.png">
 </head>
 <body class="<?php echo $menu === "" ? "sin-menu" : ""; ?>">
 

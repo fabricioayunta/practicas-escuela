@@ -14,6 +14,7 @@ if (
 
 /* Conexión a la base de datos */
 require_once("../conexion/conexion.php");
+require_once("../includes/funciones_panol.php");
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: articulos.php");
@@ -45,6 +46,13 @@ if (mb_strlen($nombre) > 100 || mb_strlen($descripcion) > 255) {
 
 if ($cantidad === false || $cantidad < 1 || $cantidad > 9999) {
     mostrar_error("La cantidad debe ser un número entre 1 y 9999.");
+}
+
+/* No se puede bajar la cantidad por debajo de lo que está prestado o reservado */
+$ocupadas = unidades_ocupadas($conexion, $id);
+
+if ($cantidad < $ocupadas) {
+    mostrar_error("Hay " . $ocupadas . " unidad(es) prestadas o reservadas. La cantidad no puede ser menor a eso.");
 }
 
 /* Preparar consulta */

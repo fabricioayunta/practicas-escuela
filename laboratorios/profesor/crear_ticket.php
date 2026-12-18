@@ -43,6 +43,8 @@ include "../includes/cabecera.php";
 
     <form class="formulario" action="guardar_ticket.php" method="POST" enctype="multipart/form-data">
 
+        <?php echo campo_csrf(); ?>
+
         <h2 style="margin-top:0;">1. ¿Dónde está la computadora?</h2>
 
         <div class="campo">

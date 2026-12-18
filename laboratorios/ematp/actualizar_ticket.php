@@ -13,6 +13,9 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit();
 }
 
+/* Token de seguridad del formulario */
+verificar_csrf();
+
 $id_ticket   = (int)($_POST["id_ticket"] ?? 0);
 $estado      = $_POST["estado"] ?? "";
 $observacion = trim($_POST["observacion"] ?? "");

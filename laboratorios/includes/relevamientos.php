@@ -71,6 +71,8 @@ function rel_entero($valor)
     return 0;
 }
 
+/* El token de seguridad (campo_csrf / verificar_csrf) está en funciones.php */
+
 /* Fecha y hora legibles: 07/10/2026 14:05 */
 function fecha_hora($valor)
 {

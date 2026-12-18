@@ -7,6 +7,7 @@ if (!isset($_SESSION["panol_id_usuario"]) || ($_SESSION["panol_id_rol"] ?? 0) !=
 }
 
 require_once "../conexion/conexion.php";
+require_once "../includes/funciones_panol.php";
 
 $id_usuario = (int)$_SESSION["panol_id_usuario"];
 
@@ -17,14 +18,15 @@ $stmt = mysqli_prepare(
      INNER JOIN articulos a
         ON p.id_articulo = a.id_articulo
      WHERE p.id_usuario = ?
-     ORDER BY FIELD(p.estado, 'Pendiente', 'Devuelto'), p.fecha_prestamo DESC"
+     ORDER BY FIELD(p.estado, 'Por retirar', 'Pendiente', 'Devuelto', 'Cancelado'), p.fecha_prestamo DESC"
 );
 
 mysqli_stmt_bind_param($stmt, "i", $id_usuario);
 mysqli_stmt_execute($stmt);
 $resultado = mysqli_stmt_get_result($stmt);
 
-$ok = $_GET["ok"] ?? "";
+$ok    = $_GET["ok"] ?? "";
+$token = token_formulario("panol_csrf_token");
 
 $titulo = "Mis préstamos";
 $menu   = "profesor";
@@ -38,7 +40,9 @@ include "../includes/cabecera.php";
 </div>
 
 <?php if ($ok === "creado") { ?>
-    <div class="alerta alerta-exito">Su préstamo se registró correctamente. Retire el artículo con el EMATP.</div>
+    <div class="alerta alerta-exito">Su pedido se registró correctamente. Retire el artículo con el EMATP.</div>
+<?php } elseif ($ok === "cancelado") { ?>
+    <div class="alerta alerta-exito">Su pedido se canceló.</div>
 <?php } ?>
 
 <div class="barra-acciones">
@@ -53,9 +57,9 @@ include "../includes/cabecera.php";
                 <th>N.º</th>
                 <th>Artículo</th>
                 <th>Cantidad</th>
-                <th>Fecha préstamo</th>
-                <th>Fecha devolución</th>
+                <th>Fechas</th>
                 <th>Estado</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
@@ -76,12 +80,39 @@ include "../includes/cabecera.php";
                     <?php } ?>
                 </td>
                 <td><?php echo e($fila["cantidad"]); ?></td>
-                <td><?php echo date("d/m/Y H:i", strtotime($fila["fecha_prestamo"])); ?></td>
-                <td><?php echo $fila["fecha_devolucion"] !== null ? date("d/m/Y H:i", strtotime($fila["fecha_devolucion"])) : "—"; ?></td>
                 <td>
-                    <span class="estado <?php echo clase_prestamo($fila["estado"]); ?>">
-                        <?php echo e($fila["estado"]); ?>
+                    <small>
+                        Pedido: <?php echo fecha_prestamo($fila["fecha_prestamo"]); ?>
+                        <?php if ($fila["fecha_retiro"] !== null) { ?>
+                            <br>Retiro: <?php echo fecha_prestamo($fila["fecha_retiro"]); ?>
+                        <?php } ?>
+                        <?php if ($fila["fecha_devolucion"] !== null) { ?>
+                            <br>Devolución: <?php echo fecha_prestamo($fila["fecha_devolucion"]); ?>
+                        <?php } ?>
+                    </small>
+                </td>
+                <td>
+                    <span class="estado <?php echo clase_estado_prestamo($fila["estado"]); ?>">
+                        <?php echo e(texto_estado_prestamo($fila["estado"])); ?>
                     </span>
+                    <?php if ($fila["condicion_devolucion"] === "Con daños") { ?>
+                        <br><span class="estado fuera-servicio" style="margin-top:6px;">Con daños</span>
+                        <?php if (!empty($fila["detalle_devolucion"])) { ?>
+                            <br><small><?php echo nl2br(e($fila["detalle_devolucion"])); ?></small>
+                        <?php } ?>
+                    <?php } ?>
+                </td>
+                <td>
+                    <?php if ($fila["estado"] === "Por retirar") { ?>
+                        <form action="cancelar_pedido.php" method="POST"
+                              onsubmit="return confirm('¿Cancelar este pedido?');">
+                            <input type="hidden" name="csrf_token" value="<?php echo e($token); ?>">
+                            <input type="hidden" name="id_prestamo" value="<?php echo (int)$fila["id_prestamo"]; ?>">
+                            <button type="submit" class="btn-peligro btn-chico">Cancelar pedido</button>
+                        </form>
+                    <?php } else { ?>
+                        —
+                    <?php } ?>
                 </td>
             </tr>
         <?php } ?>

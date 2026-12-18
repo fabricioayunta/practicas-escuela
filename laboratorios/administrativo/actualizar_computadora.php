@@ -13,6 +13,9 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit();
 }
 
+/* Token de seguridad del formulario */
+verificar_csrf();
+
 $id     = filter_input(INPUT_POST, "id", FILTER_VALIDATE_INT);
 $id_lab = filter_input(INPUT_POST, "id_laboratorio", FILTER_VALIDATE_INT);
 $numeroIngresado = $_POST["numero_pc"] ?? null;

@@ -112,6 +112,8 @@ include "../includes/cabecera.php";
 
     <form class="formulario" action="actualizar_ticket.php" method="POST">
 
+        <?php echo campo_csrf(); ?>
+
         <input type="hidden" name="id_ticket" value="<?php echo e($ticket["id_ticket"]); ?>">
 
         <div class="campo">

@@ -18,10 +18,16 @@ $ticketsAbiertos   = contar($conexion, "SELECT COUNT(*) AS total FROM tickets WH
 $ticketsPendientes = contar($conexion, "SELECT COUNT(*) AS total FROM tickets WHERE estado = 'Pendiente'");
 $ticketsCerrados   = contar($conexion, "SELECT COUNT(*) AS total FROM tickets WHERE estado = 'Cerrado'");
 
-/* Usuarios y laboratorios */
-$totalUsuarios = contar($conexion, "SELECT COUNT(*) AS total FROM usuarios");
-$profesores    = contar($conexion, "SELECT COUNT(*) AS total FROM usuarios WHERE id_rol = 2");
-$ematp         = contar($conexion, "SELECT COUNT(*) AS total FROM usuarios WHERE id_rol = 3");
+/* Usuarios con acceso a este módulo (1 = Laboratorios), igual que en los otros módulos */
+$sqlUsuarios = "SELECT COUNT(*) AS total
+                FROM usuarios
+                INNER JOIN usuarios_modulos
+                    ON usuarios_modulos.id_usuario = usuarios.id_usuario
+                    AND usuarios_modulos.id_modulo = 1";
+
+$totalUsuarios = contar($conexion, $sqlUsuarios);
+$profesores    = contar($conexion, $sqlUsuarios . " WHERE usuarios.id_rol = 2");
+$ematp         = contar($conexion, $sqlUsuarios . " WHERE usuarios.id_rol = 3");
 $laboratorios  = contar($conexion, "SELECT COUNT(*) AS total FROM laboratorios");
 
 $titulo = "Resumen";
@@ -69,7 +75,7 @@ include "../includes/cabecera.php";
     </div>
 </div>
 
-<h2>Usuarios y laboratorios</h2>
+<h2>Usuarios con acceso a este módulo y laboratorios</h2>
 
 <div class="cards">
     <div class="card azul">

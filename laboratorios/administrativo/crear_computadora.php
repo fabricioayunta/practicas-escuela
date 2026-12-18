@@ -28,6 +28,8 @@ include "../includes/cabecera.php";
 
     <form class="formulario" action="guardar_computadora.php" method="POST">
 
+        <?php echo campo_csrf(); ?>
+
         <div class="campo">
             <label for="id_laboratorio">Laboratorio</label>
             <select id="id_laboratorio" name="id_laboratorio" required>

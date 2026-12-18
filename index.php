@@ -11,6 +11,10 @@
 
     <link rel="stylesheet" href="laboratorios/css/estilos.css">
 
+    <link rel="icon" href="laboratorios/img/favicon.ico">
+
+    <link rel="apple-touch-icon" href="laboratorios/img/apple-touch-icon.png">
+
 </head>
 
 <body class="sin-menu">

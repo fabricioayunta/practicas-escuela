@@ -37,34 +37,17 @@ $id = filter_input(
     FILTER_VALIDATE_INT
 );
 
-/* Obtener y limpiar nombre */
-$nombre = $_POST["nombre"] ?? null;
-if (!is_string($nombre)) {
-    mostrar_error("El nombre del laboratorio no es válido.");
-}
-$nombre = trim($nombre);
-
 /* Validar ID */
 if ($id === false || $id === null || $id <= 0) {
     mostrar_error("ID de laboratorio inválido.");
 }
 
-/* Validar nombre */
-if ($nombre === "") {
-    mostrar_error("El nombre del laboratorio es obligatorio.");
-}
+/* Obtener, limpiar y validar el nombre (por ejemplo "Laboratorio 7") */
+$nombre = $_POST["nombre"] ?? null;
+$error  = validar_nombre_laboratorio($nombre);
 
-$soloLetrasYNumeros = preg_match('/\A[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]{1,18}\z/u', $nombre);
-$cantidadNumeros = preg_match_all('/[0-9]/', $nombre);
-$cantidadLetras = preg_match_all('/\p{L}/u', $nombre);
-if (
-    !$soloLetrasYNumeros ||
-    $cantidadNumeros === false ||
-    $cantidadNumeros > 2 ||
-    $cantidadLetras === false ||
-    $cantidadLetras > 16
-) {
-    mostrar_error("El nombre debe tener hasta 16 letras y 2 números.");
+if ($error !== "") {
+    mostrar_error($error);
 }
 
 /* Preparar consulta */

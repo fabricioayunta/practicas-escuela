@@ -65,6 +65,8 @@ include "../includes/cabecera.php";
 
     <form class="formulario" action="guardar_componentes.php" method="POST">
 
+        <?php echo campo_csrf(); ?>
+
         <input type="hidden" name="id_computadora" value="<?php echo (int)$id; ?>">
 
         <?php foreach ($campos as $campo => $etiqueta) { ?>

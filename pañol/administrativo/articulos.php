@@ -7,16 +7,18 @@ if (!isset($_SESSION["panol_id_usuario"]) || ($_SESSION["panol_id_rol"] ?? 0) !=
 }
 
 require_once "../conexion/conexion.php";
+require_once "../includes/funciones_panol.php";
 
+/* Unidades prestadas o reservadas (pedidos por retirar) de cada artículo */
 $resultado = mysqli_query(
     $conexion,
     "SELECT
         articulos.*,
-        COUNT(prestamos_articulos.id_prestamo) AS pendientes
+        COALESCE(SUM(prestamos_articulos.cantidad), 0) AS pendientes
      FROM articulos
      LEFT JOIN prestamos_articulos
         ON prestamos_articulos.id_articulo = articulos.id_articulo
-        AND prestamos_articulos.estado = 'Pendiente'
+        AND prestamos_articulos.estado IN (" . estados_ocupan_stock() . ")
      GROUP BY articulos.id_articulo
      ORDER BY articulos.nombre"
 );
@@ -47,8 +49,8 @@ include "../includes/cabecera.php";
     </div>
 <?php } elseif ($error === "prestado") { ?>
     <div class="alerta alerta-error">
-        No se puede dar de baja un artículo que tiene préstamos sin devolver.
-        Primero registre la devolución.
+        No se puede dar de baja un artículo que tiene préstamos sin devolver o pedidos sin retirar.
+        Primero registre la devolución o cancele el pedido.
     </div>
 <?php } ?>
 
@@ -76,7 +78,8 @@ include "../includes/cabecera.php";
                 <th>Nombre</th>
                 <th>Descripción</th>
                 <th>Cantidad</th>
-                <th>Prestados</th>
+                <th>Prestados o reservados</th>
+                <th>Disponibles</th>
                 <th>Estado</th>
                 <th>Acciones</th>
             </tr>
@@ -85,7 +88,7 @@ include "../includes/cabecera.php";
 
         <?php if (mysqli_num_rows($resultado) === 0) { ?>
             <tr>
-                <td class="sin-datos" colspan="6">Todavía no hay artículos cargados.</td>
+                <td class="sin-datos" colspan="7">Todavía no hay artículos cargados.</td>
             </tr>
         <?php } ?>
 
@@ -95,6 +98,7 @@ include "../includes/cabecera.php";
                 <td><?php echo e($fila["descripcion"] ?? ""); ?></td>
                 <td><?php echo e($fila["cantidad"]); ?></td>
                 <td><?php echo e($fila["pendientes"]); ?></td>
+                <td><?php echo $fila["estado"] === "Alta" ? e(max(0, (int)$fila["cantidad"] - (int)$fila["pendientes"])) : "—"; ?></td>
                 <td>
                     <?php if ($fila["estado"] === "Alta") { ?>
                         <span class="estado operativa">Alta</span>
