@@ -47,14 +47,17 @@ marcarles ese módulo en **Usuarios → Editar**.
 
 ### Si la base ya estaba instalada
 
-Las bases instaladas antes de estos cambios necesitan columnas nuevas. **Antes de
-subir los archivos nuevos**, ejecutar en phpMyAdmin (pestaña SQL):
+Las bases instaladas antes de estos cambios necesitan tablas y columnas nuevas. Todo
+está en un solo script, **`actualizar_base.sql`**. **Antes de subir los archivos nuevos**:
 
-- `actualizar_relevamientos.sql` (relevamientos de laboratorios), si todavía no se ejecutó.
-- `actualizar_prestamos.sql` (retiro de pedidos y estado de la devolución en Herramientas,
-  fecha estimada de devolución en Máquinas de Impresión 3D).
+1. phpMyAdmin → elegir la base del sistema → pestaña **Exportar** → Continuar (copia de seguridad).
+2. Con la base elegida, pestaña **SQL** → pegar todo `actualizar_base.sql` → **Continuar**.
 
-Los dos solo agregan columnas y se pueden ejecutar más de una vez.
+Agrega los relevamientos de laboratorios, y en Herramientas y Máquinas de Impresión 3D el
+retiro de pedidos, el estado de la devolución (en condiciones o con daños) y la fecha
+estimada de devolución. Solo agrega: no borra tablas ni registros. Se puede ejecutar más
+de una vez, sirve aunque la base tenga otro nombre en el servidor, y funciona en MariaDB
+y en MySQL. Si la base se instala desde cero con `inventariocomputadorasA.sql`, no hace falta.
 
 ---
 
@@ -131,8 +134,15 @@ el renombrado no rompió nada.
 
 **Mesa de Ayuda de Máquinas de Impresión 3D** (antes "Pañol Informático"). Dos funciones:
 
-- **Préstamos de insumos**: registrar la entrega de un insumo, registrar su
-  devolución, y ver el estado (Pendiente / Devuelto).
+- **Préstamos de insumos**: el EMATP o el administrativo registra la entrega de un
+  insumo (con fecha estimada de devolución), y el profesor puede pedirlo desde el sitio.
+  Funciona igual que en Herramientas:
+  - El pedido del profesor queda **Por retirar**. Cuando se lo lleva, el EMATP marca
+    **Ya lo retiró** y pasa a **Pendiente de devolución**. Un pedido sin retirar se puede
+    cancelar (el EMATP, el administrativo o el mismo profesor).
+  - Al registrar la **devolución** se indica si volvió **en condiciones** o **con daños**,
+    y en ese caso hay que describir qué vino roto. El profesor ve cómo quedó.
+  - El resumen del administrativo muestra los pedidos por retirar y los devueltos con daños.
 - **Stock de repuestos**: ABM de repuestos con su cantidad disponible.
 
 ### 3. Módulo nuevo: `pañol` (antes `sistemapanol`)
@@ -241,9 +251,9 @@ entre módulos es lo que pueden hacer el EMATP y el profesor:
 
 | | Laboratorios | Máquinas de Impresión 3D | Herramientas |
 |---|---|---|---|
-| **Administrativo** | Resumen, Usuarios, Laboratorios, Computadoras, Tickets | Resumen, Usuarios, Repuestos (ABM), Préstamos de insumos (ver todos, registrar, devolver, eliminar) | Resumen, Usuarios, Artículos (ABM, alta/baja), Préstamos (ver todos, registrar, devolver) |
-| **EMATP** | Gestionar tickets y componentes, agregar y eliminar computadoras de un laboratorio (igual que el administrativo), ver relevamientos | Registrar entregas y devoluciones de insumos, actualizar el stock de repuestos | Entregar pedidos (marcar retirado o cancelar), registrar préstamos y devoluciones (con su estado), consultar artículos |
-| **Profesor** | Crear tickets y ver los propios, relevar laboratorios | Pedir insumos a su nombre y ver sus préstamos | Pedir artículos disponibles a su nombre, cancelar pedidos sin retirar y ver sus préstamos |
+| **Administrativo** | Resumen, Usuarios, Laboratorios, Computadoras, Tickets | Resumen, Usuarios, Repuestos (ABM), Préstamos de insumos (ver todos, entregar pedidos, registrar, devolver con su estado, eliminar) | Resumen, Usuarios, Artículos (ABM, alta/baja), Préstamos (ver todos, registrar, devolver) |
+| **EMATP** | Gestionar tickets y componentes, agregar y eliminar computadoras de un laboratorio (igual que el administrativo), ver relevamientos | Entregar pedidos (marcar retirado o cancelar), registrar entregas y devoluciones de insumos (con su estado), actualizar el stock de repuestos | Entregar pedidos (marcar retirado o cancelar), registrar préstamos y devoluciones (con su estado), consultar artículos |
+| **Profesor** | Crear tickets y ver los propios, relevar laboratorios | Pedir insumos a su nombre, cancelar pedidos sin retirar y ver sus préstamos | Pedir artículos disponibles a su nombre, cancelar pedidos sin retirar y ver sus préstamos |
 
 Los accesos se asignan desde **Usuarios → Crear / Editar** de cualquiera de los tres
 módulos, con casillas de verificación. El listado de usuarios muestra una columna
@@ -268,7 +278,9 @@ Desde adentro de cualquier módulo se vuelve al selector con el link
 ```
 practicas-escuela/
 ├── index.php                        ← selector de módulo (público)
-├── inventariocomputadoras.sql
+├── inventariocomputadorasA.sql      ← base completa (para instalar desde cero)
+├── actualizar_base.sql              ← pone al día una base ya instalada
+├── logo_tec4.jpg
 ├── README.md
 │
 ├── laboratorios/                    ← antes "sistemaescuela"
@@ -282,24 +294,29 @@ practicas-escuela/
 │   ├── inicio.php                   ← panel según el id_rol
 │   ├── conexion/  css/
 │   ├── includes/                    ← cabecera, pie, menu_admin/ematp/profesor,
-│   │                                   funciones_pi.php
+│   │                                   funciones_pi.php y las pantallas de préstamos
+│   │                                   que comparten el admin y el EMATP
+│   │                                   (pagina_prestamos, pagina_devolucion,
+│   │                                   accion_pedido)
 │   ├── administrativo/              ← resumen, usuarios, repuestos, préstamos
 │   ├── ematp/                       ← préstamos, stock de repuestos
-│   └── profesor/                    ← pedir insumo, mis préstamos
+│   └── profesor/                    ← pedir insumo, mis préstamos, cancelar pedido
 │
 └── pañol/                           ← misma estructura que Laboratorios
     ├── index.php  login.php  logout.php
     ├── inicio.php                   ← panel según el id_rol
     ├── conexion/  css/
     ├── includes/                    ← cabecera, pie, menu_admin/ematp/profesor,
-    │                                   funciones_panol.php
+    │                                   funciones_panol.php y las pantallas de
+    │                                   préstamos compartidas (igual que impresion3d)
     ├── administrativo/              ← resumen, usuarios, artículos, préstamos
     ├── ematp/                       ← préstamos, consulta de artículos
-    └── profesor/                    ← pedir artículo, mis préstamos
+    └── profesor/                    ← pedir artículo, mis préstamos, cancelar pedido
 ```
 
 Las funciones comunes (escapar texto, mensajes de error, roles, módulos, token de los
-formularios) están en `laboratorios/includes/funciones.php` y las usan los tres.
+formularios, estados de los préstamos) están en `laboratorios/includes/funciones.php` y
+las usan los tres.
 
 ---
 

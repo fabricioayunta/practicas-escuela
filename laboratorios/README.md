@@ -69,7 +69,7 @@ Al iniciar sesión, el sistema te lleva automáticamente al panel que correspond
 
 ### Si ya tenés la base instalada (actualizar sin perder datos)
 
-Importá **`actualizar_relevamientos.sql`** desde phpMyAdmin (pestaña *Importar*). Solo agrega las tablas `relevamientos` y `relevamiento_detalle`; no borra ni modifica nada existente. Si instalás desde cero con `inventariocomputadorasA.sql`, ya vienen incluidas.
+Ejecutá **`actualizar_base.sql`** (en la carpeta principal del proyecto) desde phpMyAdmin: elegí la base y pegalo en la pestaña *SQL*. Agrega las tablas `relevamientos` y `relevamiento_detalle` y las columnas nuevas de préstamos; no borra ni modifica nada existente. Si instalás desde cero con `inventariocomputadorasA.sql`, ya viene todo incluido.
 
 ## Cómo se usa
 

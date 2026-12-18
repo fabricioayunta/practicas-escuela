@@ -78,10 +78,65 @@ function mostrar_error($mensaje, $volver = "")
     exit();
 }
 
-/* Devuelve la clase CSS de un estado de préstamo (Herramientas y Máquinas de Impresión 3D) */
-function clase_prestamo($estado)
+/*
+   Préstamos de Herramientas y de Máquinas de Impresión 3D. Los dos usan los mismos estados:
+     Por retirar -> un profesor lo pidió desde el sitio y todavía no lo buscó
+     Pendiente   -> ya se lo llevó: pendiente de devolución
+     Devuelto    -> se devolvió (en condiciones o con daños)
+     Cancelado   -> el pedido se anuló antes de retirarlo
+*/
+
+/* Condiciones posibles al devolver */
+function condiciones_devolucion()
 {
-    return $estado === "Pendiente" ? "pendiente" : "abierto";
+    return ["En condiciones", "Con daños"];
+}
+
+/* Clase CSS de cada estado de préstamo */
+function clase_estado_prestamo($estado)
+{
+    $clases = [
+        "Por retirar" => "por-retirar",
+        "Pendiente"   => "pendiente",
+        "Devuelto"    => "abierto",
+        "Cancelado"   => "cerrado",
+    ];
+
+    return $clases[$estado] ?? "cerrado";
+}
+
+/* Texto que se muestra para cada estado */
+function texto_estado_prestamo($estado)
+{
+    return $estado === "Pendiente" ? "Pendiente de devolución" : $estado;
+}
+
+/* Fecha corta para las tablas: 07/10/2026 14:05 (o "—").
+   Entre la fecha y la hora va un espacio que no se corta, así quedan en la misma línea. */
+function fecha_prestamo($valor)
+{
+    return $valor ? date("d/m/Y", strtotime($valor)) . "&nbsp;" . date("H:i", strtotime($valor)) : "—";
+}
+
+/*
+   Valida los datos de una devolución. Devuelve "" si están bien o el mensaje de error.
+   Si algo vino roto hay que contar qué pasó.
+*/
+function error_devolucion($condicion, $detalle)
+{
+    if (!in_array($condicion, condiciones_devolucion(), true)) {
+        return "Indique si volvió en condiciones o con daños.";
+    }
+
+    if ($condicion === "Con daños" && $detalle === "") {
+        return "Cuente qué vino roto o dañado.";
+    }
+
+    if (mb_strlen($detalle) > 500) {
+        return "La descripción de la devolución es demasiado larga (máximo 500 caracteres).";
+    }
+
+    return "";
 }
 
 /* Roles del sistema (tabla roles). Valen igual en los tres módulos */

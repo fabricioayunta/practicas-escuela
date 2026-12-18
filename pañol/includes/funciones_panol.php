@@ -21,12 +21,6 @@ function estados_ocupan_stock()
     return "'Por retirar', 'Pendiente'";
 }
 
-/* Condiciones posibles al devolver */
-function condiciones_devolucion()
-{
-    return ["En condiciones", "Con daños"];
-}
-
 /*
    Disponibles = cantidad del artículo - lo prestado o reservado.
    Solo cuentan los artículos dados de alta.
@@ -267,16 +261,10 @@ function cancelar_pedido($conexion, $id_prestamo, $id_usuario = null)
 */
 function devolver_prestamo_articulo($conexion, $id_prestamo, $condicion, $detalle)
 {
-    if (!in_array($condicion, condiciones_devolucion(), true)) {
-        return "Indique si el artículo volvió en condiciones o con daños.";
-    }
+    $error = error_devolucion($condicion, $detalle);
 
-    if ($condicion === "Con daños" && $detalle === "") {
-        return "Cuente qué vino roto o dañado.";
-    }
-
-    if (mb_strlen($detalle) > 500) {
-        return "La descripción de la devolución es demasiado larga (máximo 500 caracteres).";
+    if ($error !== "") {
+        return $error;
     }
 
     $detalle = $detalle === "" ? null : $detalle;
@@ -296,30 +284,8 @@ function devolver_prestamo_articulo($conexion, $id_prestamo, $condicion, $detall
     return $ok ? "" : "No se pudo registrar la devolución. Puede que ya se haya registrado.";
 }
 
-/* Clase CSS de cada estado de préstamo */
-function clase_estado_prestamo($estado)
-{
-    $clases = [
-        "Por retirar" => "por-retirar",
-        "Pendiente"   => "pendiente",
-        "Devuelto"    => "abierto",
-        "Cancelado"   => "cerrado",
-    ];
-
-    return $clases[$estado] ?? "cerrado";
-}
-
-/* Texto que se muestra para cada estado */
-function texto_estado_prestamo($estado)
-{
-    return $estado === "Pendiente" ? "Pendiente de devolución" : $estado;
-}
-
-/* Fecha corta para las tablas: 07/10/2026 14:05 (o "—") */
-function fecha_prestamo($valor)
-{
-    return $valor ? date("d/m/Y H:i", strtotime($valor)) : "—";
-}
+/* clase_estado_prestamo(), texto_estado_prestamo() y fecha_prestamo() están en
+   laboratorios/includes/funciones.php porque también las usa Impresión 3D */
 
 /*
    Listado de préstamos para el administrativo y el EMATP, con filtros.

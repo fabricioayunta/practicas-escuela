@@ -32,8 +32,8 @@ $persona       = trim($_SESSION["pi_nombre"] . " " . $_SESSION["pi_apellido"]);
 $observaciones = trim((string)($_POST["observaciones"] ?? ""));
 $id_usuario    = (int)$_SESSION["pi_id_usuario"];
 
-/* Validar y guardar */
-$error = registrar_prestamo_insumo($conexion, $insumo, $cantidad, $persona, $observaciones, $id_usuario);
+/* Validar y guardar. Queda "Por retirar" hasta que el EMATP marque que se lo llevó */
+$error = registrar_prestamo_insumo($conexion, $insumo, $cantidad, $persona, $observaciones, $id_usuario, "", "", false);
 
 if ($error !== "") {
     mostrar_error($error);

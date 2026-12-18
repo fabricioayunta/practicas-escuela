@@ -612,11 +612,18 @@ color: #7a4b00;
 border-color: #d99a00;
 }
 
-/* Herramientas: pedido hecho desde el sitio que todavía no se retiró */
+/* Herramientas e Impresión 3D: pedido hecho desde el sitio que todavía no se retiró */
 .por-retirar {
 background: var(--azul-claro);
 color: var(--azul-oscuro);
 border-color: var(--azul);
+}
+
+/* Listados de préstamos: tienen muchas columnas. Así el texto se corta entre
+   palabras y no por la mitad de una palabra ("Filamen-to", "Cancel-ar"). */
+.tabla-prestamos td {
+word-break: normal;
+overflow-wrap: break-word;
 }
 
 .cerrado,
@@ -905,5 +912,95 @@ button {
     width: 100%;
 }
 
+    /* Tablas como tarjetas: una tarjeta por fila (ver includes/tablas_moviles.php) */
 
+    .tabla-responsive.con-tarjetas {
+        overflow: visible;
+        border: none;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .tabla-tarjetas,
+    .tabla-tarjetas tbody,
+    .tabla-tarjetas tr,
+    .tabla-tarjetas td {
+        display: block;
+        width: 100%;
+    }
+
+    .tabla-tarjetas {
+        background: transparent;
+    }
+
+    /* El encabezado queda oculto a la vista pero disponible para lectores de pantalla */
+    .tabla-tarjetas thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    .tabla-tarjetas tbody tr,
+    .tabla-tarjetas tbody tr:nth-child(even) {
+        background: var(--blanco);
+        border: 1px solid var(--gris-borde);
+        border-radius: var(--radio);
+        box-shadow: var(--sombra);
+        margin-bottom: 12px;
+        overflow: hidden;
+    }
+
+    .tabla-tarjetas tr:nth-child(even) td,
+    .tabla-tarjetas tr:hover td {
+        background: transparent;
+    }
+
+    .tabla-tarjetas td {
+        padding: 10px 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .tabla-tarjetas td:first-child {
+        border-top: none;
+    }
+
+    /* El nombre de la columna queda a la izquierda y el dato a la derecha */
+    .tabla-tarjetas td[data-label] {
+        position: relative;
+        min-height: 2.6em;
+        padding-left: calc(38% + 14px);
+    }
+
+    .tabla-tarjetas td[data-label]::before {
+        content: attr(data-label);
+        position: absolute;
+        top: 10px;
+        left: 14px;
+        width: calc(38% - 14px);
+        font-weight: 700;
+        color: var(--gris-suave);
+        font-size: .9rem;
+        overflow-wrap: anywhere;
+    }
+
+    /* Fichas de dos columnas: el dato pasa debajo de su nombre */
+    .ficha,
+    .ficha tbody,
+    .ficha tr,
+    .ficha td {
+        display: block;
+        width: 100%;
+    }
+
+    .ficha td:first-child {
+        width: 100%;
+        padding-bottom: 4px;
+    }
+
+    .ficha td + td {
+        border-top: none;
+        padding-top: 4px;
+    }
 }

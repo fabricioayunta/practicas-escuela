@@ -1,33 +1,14 @@
 <?php
-
+/* Registrar la devolución de un insumo (en condiciones o con daños) (EMATP). El código está en includes/pagina_devolucion.php */
 session_start();
 
-/* Verificar sesión y rol */
-if (
-    !isset($_SESSION["pi_id_usuario"]) ||
-    !isset($_SESSION["pi_id_rol"]) ||
-    (int)$_SESSION["pi_id_rol"] !== 3
-) {
+if (!isset($_SESSION["pi_id_usuario"]) || (int)($_SESSION["pi_id_rol"] ?? 0) !== 3) {
     header("Location: ../index.php");
     exit();
 }
 
-/* Conexión a la base de datos */
-require_once("../conexion/conexion.php");
-require_once("../includes/funciones_pi.php");
+require_once __DIR__ . "/../conexion/conexion.php";
 
-/* Obtener y validar ID */
-$id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
+$menu = "ematp";
 
-if ($id === false || $id === null || $id <= 0) {
-    mostrar_error("ID de préstamo inválido.", "prestamos.php");
-}
-
-/* Marcar el insumo como devuelto */
-if (!devolver_prestamo_insumo($conexion, $id)) {
-    mostrar_error("No se pudo registrar la devolución.", "prestamos.php");
-}
-
-header("Location: prestamos.php?ok=devuelto");
-exit();
-?>
+require __DIR__ . "/../includes/pagina_devolucion.php";

@@ -252,7 +252,7 @@ $stmt = mysqli_prepare(
 );
 
 if (!$stmt) {
-    rel_fallar($conexion, "No se pudo guardar el relevamiento. ¿Se ejecutó el script actualizar_relevamientos.sql?", mysqli_error($conexion));
+    rel_fallar($conexion, "No se pudo guardar el relevamiento. ¿Se ejecutó el script actualizar_base.sql?", mysqli_error($conexion));
 }
 
 mysqli_stmt_bind_param(

@@ -16,14 +16,17 @@ $stmt = mysqli_prepare(
     "SELECT *
      FROM prestamos_insumos
      WHERE id_usuario = ?
-     ORDER BY FIELD(estado, 'Pendiente', 'Devuelto'), fecha_entrega DESC"
+     ORDER BY FIELD(estado, 'Por retirar', 'Pendiente', 'Devuelto', 'Cancelado'),
+              COALESCE(fecha_entrega, fecha_pedido) DESC,
+              id_prestamo DESC"
 );
 
 mysqli_stmt_bind_param($stmt, "i", $id_usuario);
 mysqli_stmt_execute($stmt);
 $resultado = mysqli_stmt_get_result($stmt);
 
-$ok = $_GET["ok"] ?? "";
+$ok    = $_GET["ok"] ?? "";
+$token = token_formulario("pi_csrf_token");
 
 $titulo = "Mis préstamos";
 $menu   = "profesor";
@@ -37,7 +40,9 @@ include "../includes/cabecera.php";
 </div>
 
 <?php if ($ok === "creado") { ?>
-    <div class="alerta alerta-exito">Su pedido se registró correctamente. Retire el insumo con el EMATP.</div>
+    <div class="alerta alerta-exito">Su pedido se registró. Queda <strong>por retirar</strong> hasta que lo busque con el EMATP.</div>
+<?php } elseif ($ok === "cancelado") { ?>
+    <div class="alerta alerta-exito">El pedido se canceló.</div>
 <?php } ?>
 
 <div class="barra-acciones">
@@ -46,23 +51,22 @@ include "../includes/cabecera.php";
 </div>
 
 <div class="tabla-responsive">
-    <table>
+    <table class="tabla-prestamos">
         <thead>
             <tr>
                 <th>N.º</th>
                 <th>Insumo</th>
                 <th>Cantidad</th>
-                <th>Fecha entrega</th>
-                <th>Devolver antes de</th>
-                <th>Fecha devolución</th>
+                <th>Fechas</th>
                 <th>Estado</th>
+                <th>Acciones</th>
             </tr>
         </thead>
         <tbody>
 
         <?php if (mysqli_num_rows($resultado) === 0) { ?>
             <tr>
-                <td class="sin-datos" colspan="7">Todavía no pidió ningún insumo.</td>
+                <td class="sin-datos" colspan="6">Todavía no pidió ningún insumo.</td>
             </tr>
         <?php } ?>
 
@@ -76,13 +80,21 @@ include "../includes/cabecera.php";
                     <?php } ?>
                 </td>
                 <td><?php echo e($fila["cantidad"]); ?></td>
-                <td><?php echo date("d/m/Y H:i", strtotime($fila["fecha_entrega"])); ?></td>
-                <td><?php echo celda_fecha_estimada($fila); ?></td>
-                <td><?php echo $fila["fecha_devolucion"] !== null ? date("d/m/Y H:i", strtotime($fila["fecha_devolucion"])) : "—"; ?></td>
+                <td><?php echo celda_fechas_insumo($fila); ?></td>
+                <td><?php echo celda_estado_insumo($fila); ?></td>
                 <td>
-                    <span class="estado <?php echo clase_prestamo($fila["estado"]); ?>">
-                        <?php echo e($fila["estado"]); ?>
-                    </span>
+                    <?php if ($fila["estado"] === "Por retirar") { ?>
+                        <div class="acciones">
+                            <form action="cancelar_pedido.php" method="POST"
+                                  onsubmit="return confirm('¿Cancelar este pedido?');">
+                                <input type="hidden" name="csrf_token" value="<?php echo e($token); ?>">
+                                <input type="hidden" name="id_prestamo" value="<?php echo (int)$fila["id_prestamo"]; ?>">
+                                <button type="submit" class="btn-peligro btn-chico">Cancelar pedido</button>
+                            </form>
+                        </div>
+                    <?php } else { ?>
+                        —
+                    <?php } ?>
                 </td>
             </tr>
         <?php } ?>

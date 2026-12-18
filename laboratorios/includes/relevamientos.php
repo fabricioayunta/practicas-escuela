@@ -8,7 +8,7 @@
 | (después de ../conexion/conexion.php, que ya carga funciones.php)
 |
 | Tablas: relevamientos y relevamiento_detalle
-| (ver actualizar_relevamientos.sql)
+| (ver actualizar_base.sql)
 */
 
 /* Estados posibles de una computadora dentro de un relevamiento */
@@ -253,7 +253,7 @@ function rel_consultar_listado($conexion, $filtros, $idUsuarioFijo = 0)
 
     if (!$stmt) {
         error_log("rel_consultar_listado (total): " . mysqli_error($conexion));
-        mostrar_error("No se pudo consultar el historial de relevamientos. ¿Se ejecutó el script actualizar_relevamientos.sql?");
+        mostrar_error("No se pudo consultar el historial de relevamientos. ¿Se ejecutó el script actualizar_base.sql?");
     }
 
     if ($tipos !== "") {

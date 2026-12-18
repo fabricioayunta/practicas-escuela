@@ -23,12 +23,12 @@ include "../includes/cabecera.php";
 
     <a class="opcion-grande" href="crear_prestamo.php">
         <strong>Pedir un insumo</strong>
-        <span>Registrar un insumo que se lleva a su nombre.</span>
+        <span>Pedir un insumo a su nombre. Después lo retira con el EMATP.</span>
     </a>
 
     <a class="opcion-grande" href="mis_prestamos.php">
         <strong>Mis préstamos</strong>
-        <span>Ver los insumos que pidió y si ya fueron devueltos.</span>
+        <span>Ver sus pedidos, si ya los retiró y si ya los devolvió.</span>
     </a>
 
 </div>
