@@ -23,12 +23,12 @@ include "../includes/cabecera.php";
 
     <a class="opcion-grande" href="articulos.php">
         <strong>Pedir un artículo</strong>
-        <span>Ver qué hay disponible y registrar un préstamo a su nombre.</span>
+        <span>Ver qué hay disponible y dejar un pedido a su nombre para retirarlo.</span>
     </a>
 
     <a class="opcion-grande" href="mis_prestamos.php">
         <strong>Mis préstamos</strong>
-        <span>Ver los artículos que pidió y si ya fueron devueltos.</span>
+        <span>Ver sus pedidos, si ya los retiró y si ya fueron devueltos.</span>
     </a>
 
 </div>

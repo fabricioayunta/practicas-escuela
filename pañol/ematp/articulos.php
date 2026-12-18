@@ -7,7 +7,9 @@ if (!isset($_SESSION["panol_id_usuario"]) || ($_SESSION["panol_id_rol"] ?? 0) !=
 }
 
 require_once "../conexion/conexion.php";
+require_once "../includes/funciones_panol.php";
 
+/* Los pedidos por retirar también ocupan unidades */
 $resultado = mysqli_query(
     $conexion,
     "SELECT
@@ -16,7 +18,7 @@ $resultado = mysqli_query(
      FROM articulos
      LEFT JOIN prestamos_articulos
         ON prestamos_articulos.id_articulo = articulos.id_articulo
-        AND prestamos_articulos.estado = 'Pendiente'
+        AND prestamos_articulos.estado IN (" . estados_ocupan_stock() . ")
      GROUP BY articulos.id_articulo
      ORDER BY articulos.nombre"
 );
@@ -66,7 +68,7 @@ include "../includes/cabecera.php";
                 <td><strong><?php echo e($fila["nombre"]); ?></strong></td>
                 <td><?php echo e($fila["descripcion"] ?? ""); ?></td>
                 <td><?php echo e($fila["cantidad"]); ?></td>
-                <td><?php echo e($fila["disponibles"]); ?></td>
+                <td><?php echo $fila["estado"] === "Alta" ? e($fila["disponibles"]) : "—"; ?></td>
                 <td>
                     <?php if ($fila["estado"] === "Alta") { ?>
                         <span class="estado operativa">Alta</span>

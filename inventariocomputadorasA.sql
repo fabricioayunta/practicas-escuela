@@ -693,6 +693,7 @@ CREATE TABLE `prestamos_insumos` (
   `cantidad` int(11) NOT NULL DEFAULT 1,
   `persona` varchar(100) NOT NULL,
   `fecha_entrega` datetime DEFAULT current_timestamp(),
+  `fecha_devolucion_estimada` datetime DEFAULT NULL,
   `fecha_devolucion` datetime DEFAULT NULL,
   `estado` enum('Pendiente','Devuelto') NOT NULL DEFAULT 'Pendiente',
   `observaciones` varchar(255) DEFAULT NULL,
@@ -734,8 +735,11 @@ CREATE TABLE `prestamos_articulos` (
   `cantidad` int(11) NOT NULL DEFAULT 1,
   `persona` varchar(100) NOT NULL,
   `fecha_prestamo` datetime DEFAULT current_timestamp(),
+  `fecha_retiro` datetime DEFAULT NULL,
   `fecha_devolucion` datetime DEFAULT NULL,
-  `estado` enum('Pendiente','Devuelto') NOT NULL DEFAULT 'Pendiente',
+  `condicion_devolucion` enum('En condiciones','Con daños') DEFAULT NULL,
+  `detalle_devolucion` varchar(500) DEFAULT NULL,
+  `estado` enum('Por retirar','Pendiente','Devuelto','Cancelado') NOT NULL DEFAULT 'Pendiente',
   `observaciones` varchar(255) DEFAULT NULL,
   `id_usuario` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

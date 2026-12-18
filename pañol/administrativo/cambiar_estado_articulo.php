@@ -14,6 +14,7 @@ if (
 
 /* Conexión a la base de datos */
 require_once("../conexion/conexion.php");
+require_once("../includes/funciones_panol.php");
 
 /* Obtener y validar datos */
 $id           = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
@@ -23,29 +24,10 @@ if ($id === false || $id === null || $id <= 0 || !in_array($nuevo_estado, ["Alta
     mostrar_error("Los datos enviados no son válidos.", "articulos.php");
 }
 
-/* No se puede dar de baja un artículo que está prestado */
-if ($nuevo_estado === "Baja") {
-
-    $stmt = mysqli_prepare(
-        $conexion,
-        "SELECT COUNT(*) AS total
-         FROM prestamos_articulos
-         WHERE id_articulo = ? AND estado = 'Pendiente'"
-    );
-
-    if (!$stmt) {
-        mostrar_error("Error al preparar la consulta.", "articulos.php");
-    }
-
-    mysqli_stmt_bind_param($stmt, "i", $id);
-    mysqli_stmt_execute($stmt);
-    $fila = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
-    mysqli_stmt_close($stmt);
-
-    if ((int)($fila["total"] ?? 0) > 0) {
-        header("Location: articulos.php?error=prestado");
-        exit();
-    }
+/* No se puede dar de baja un artículo prestado o con pedidos sin retirar */
+if ($nuevo_estado === "Baja" && unidades_ocupadas($conexion, $id) > 0) {
+    header("Location: articulos.php?error=prestado");
+    exit();
 }
 
 /* Dar de alta o de baja el artículo */

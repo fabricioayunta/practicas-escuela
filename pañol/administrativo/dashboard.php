@@ -14,8 +14,10 @@ $articulosAlta  = contar($conexion, "SELECT COUNT(*) AS total FROM articulos WHE
 $articulosBaja  = contar($conexion, "SELECT COUNT(*) AS total FROM articulos WHERE estado = 'Baja'");
 
 /* Préstamos */
+$pedidosPorRetirar   = contar($conexion, "SELECT COUNT(*) AS total FROM prestamos_articulos WHERE estado = 'Por retirar'");
 $prestamosPendientes = contar($conexion, "SELECT COUNT(*) AS total FROM prestamos_articulos WHERE estado = 'Pendiente'");
 $prestamosDevueltos  = contar($conexion, "SELECT COUNT(*) AS total FROM prestamos_articulos WHERE estado = 'Devuelto'");
+$devueltosConDanios  = contar($conexion, "SELECT COUNT(*) AS total FROM prestamos_articulos WHERE estado = 'Devuelto' AND condicion_devolucion = 'Con daños'");
 
 /* Usuarios con acceso a este módulo (3 = Herramientas) */
 $sqlUsuarios = "SELECT COUNT(*) AS total
@@ -59,6 +61,10 @@ include "../includes/cabecera.php";
 <h2>Préstamos</h2>
 
 <div class="cards">
+    <div class="card azul">
+        <h3>Pedidos por retirar</h3>
+        <div class="numero"><?php echo $pedidosPorRetirar; ?></div>
+    </div>
     <div class="card naranja">
         <h3>Pendientes de devolución</h3>
         <div class="numero"><?php echo $prestamosPendientes; ?></div>
@@ -66,6 +72,10 @@ include "../includes/cabecera.php";
     <div class="card verde">
         <h3>Devueltos</h3>
         <div class="numero"><?php echo $prestamosDevueltos; ?></div>
+    </div>
+    <div class="card rojo">
+        <h3>Devueltos con daños</h3>
+        <div class="numero"><?php echo $devueltosConDanios; ?></div>
     </div>
 </div>
 

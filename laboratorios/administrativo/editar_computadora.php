@@ -53,6 +53,8 @@ include "../includes/cabecera.php";
 
     <form class="formulario" action="actualizar_computadora.php" method="POST">
 
+        <?php echo campo_csrf(); ?>
+
         <input type="hidden" name="id" value="<?php echo (int)$pc["id_computadora"]; ?>">
 
         <div class="campo">

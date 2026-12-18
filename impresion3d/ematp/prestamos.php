@@ -1,22 +1,13 @@
 <?php
 session_start();
 
-/* Puente de compatibilidad de sesión para EMATP */
-if (!isset($_SESSION["pi_id_usuario"]) && isset($_SESSION["id_usuario"])) {
-    $_SESSION["pi_id_usuario"] = $_SESSION["id_usuario"];
-}
-if (!isset($_SESSION["pi_id_rol"]) && isset($_SESSION["rol"])) {
-    if ($_SESSION["rol"] == 'ematp' || $_SESSION["rol"] == 3) {
-        $_SESSION["pi_id_rol"] = 3;
-    }
-}
-
 if (!isset($_SESSION["pi_id_usuario"]) || ($_SESSION["pi_id_rol"] ?? 0) != 3) {
     header("Location: ../index.php");
     exit();
 }
 
 require_once "../conexion/conexion.php";
+require_once "../includes/funciones_pi.php";
 
 $filtro     = " WHERE 1=1 ";
 $parametros = [];
@@ -64,7 +55,7 @@ $resultado = mysqli_stmt_get_result($stmt);
 $ok = $_GET["ok"] ?? "";
 
 $titulo = "Préstamos de insumos";
-$menu   = "ematp"; //[cite: 12]
+$menu   = "ematp";
 
 include "../includes/cabecera.php";
 ?>
@@ -123,6 +114,7 @@ include "../includes/cabecera.php";
                 <th>Cantidad</th>
                 <th>Entregado a</th>
                 <th>Fecha entrega</th>
+                <th>Devolver antes de</th>
                 <th>Fecha devolución</th>
                 <th>Estado</th>
                 <th>Registró</th>
@@ -133,7 +125,7 @@ include "../includes/cabecera.php";
 
         <?php if (mysqli_num_rows($resultado) === 0) { ?>
             <tr>
-                <td class="sin-datos" colspan="9">No se encontraron préstamos.</td>
+                <td class="sin-datos" colspan="10">No se encontraron préstamos.</td>
             </tr>
         <?php } ?>
 
@@ -149,10 +141,8 @@ include "../includes/cabecera.php";
                 <td><?php echo e($fila["cantidad"]); ?></td>
                 <td><?php echo e($fila["persona"]); ?></td>
                 <td><?php echo date("d/m/Y H:i", strtotime($fila["fecha_entrega"])); ?></td>
-                <!-- Visualización clara de la fecha de devolución guardada -->
-                <td>
-                    <?php echo !empty($fila["fecha_devolucion"]) ? date("d/m/Y H:i", strtotime($fila["fecha_devolucion"])) : "—"; ?>
-                </td>
+                <td><?php echo celda_fecha_estimada($fila); ?></td>
+                <td><?php echo !empty($fila["fecha_devolucion"]) ? date("d/m/Y H:i", strtotime($fila["fecha_devolucion"])) : "—"; ?></td>
                 <td>
                     <span class="estado <?php echo clase_prestamo($fila["estado"]); ?>">
                         <?php echo e($fila["estado"]); ?>

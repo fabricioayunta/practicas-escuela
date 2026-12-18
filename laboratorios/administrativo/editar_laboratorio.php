@@ -75,12 +75,12 @@ include "../includes/cabecera.php";
 
         <div class="campo">
             <label for="nombre">Nombre</label>
-            <input type="text" id="nombre" name="nombre" maxlength="18"
+            <input type="text" id="nombre" name="nombre" maxlength="50"
                    value="<?php echo e($laboratorio["nombre"]); ?>" autocomplete="off"
-                   pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]{1,18}"
-                   oninput="let letras = 0, numeros = 0; this.value = Array.from(this.value).filter(caracter => { if (/[0-9]/.test(caracter)) return ++numeros <= 2; if (/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(caracter)) return ++letras <= 16; return true; }).slice(0, 18).join('')"
-                   title="Use hasta 16 letras y 2 números."
+                   pattern="\s*[\p{L}0-9][\p{L}0-9 .\-º°]*\s*"
+                   title="Letras, números y espacios (también guion, punto o º). Hasta 50 caracteres."
                    required>
+            <small>Letras, números y espacios. Hasta 50 caracteres.</small>
         </div>
 
         <div class="acciones-form">

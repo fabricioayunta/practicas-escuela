@@ -32,8 +32,8 @@ $persona       = trim($_SESSION["panol_nombre"] . " " . $_SESSION["panol_apellid
 $observaciones = trim((string)($_POST["observaciones"] ?? ""));
 $id_usuario    = (int)$_SESSION["panol_id_usuario"];
 
-/* Validar y guardar */
-$error = registrar_prestamo_articulo($conexion, $id_articulo, $cantidad, $persona, $observaciones, $id_usuario);
+/* Validar y guardar: queda "Por retirar" hasta que el EMATP registre que se lo llevó */
+$error = registrar_prestamo_articulo($conexion, $id_articulo, $cantidad, $persona, $observaciones, $id_usuario, false);
 
 if ($error !== "") {
     mostrar_error($error);

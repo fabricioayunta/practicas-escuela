@@ -23,7 +23,7 @@ include "../includes/cabecera.php";
 
     <a class="opcion-grande" href="prestamos.php">
         <strong>Préstamos y devoluciones</strong>
-        <span>Prestar artículos y registrar cuando los devuelven.</span>
+        <span>Entregar los pedidos de los profesores, prestar artículos y registrar cómo vuelven.</span>
     </a>
 
     <a class="opcion-grande" href="articulos.php">

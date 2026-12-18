@@ -56,6 +56,10 @@ function mostrar_error($mensaje, $volver = "")
 {
     $css = @file_get_contents(__DIR__ . "/../css/estilos.css");
 
+    /* Favicon embebido: esta pantalla se usa desde carpetas distintas, así no depende de la ruta */
+    $icono = @file_get_contents(__DIR__ . "/../img/favicon-32.png");
+    $favicon = $icono ? '<link rel="icon" type="image/png" href="data:image/png;base64,' . base64_encode($icono) . '">' : '';
+
     if ($volver === "") {
         $botonVolver = '<a class="btn btn-secundario" href="javascript:history.back()">← Volver</a>';
     } else {
@@ -64,7 +68,7 @@ function mostrar_error($mensaje, $volver = "")
 
     echo '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">';
     echo '<meta name="viewport" content="width=device-width, initial-scale=1.0">';
-    echo '<title>Aviso</title><style>' . $css . '</style></head><body class="sin-menu">';
+    echo '<title>Aviso</title>' . $favicon . '<style>' . $css . '</style></head><body class="sin-menu">';
     echo '<main class="contenedor contenedor-estrecho">';
     echo '<div class="tarjeta">';
     echo '<h1>No se pudo completar la acción</h1>';
@@ -220,6 +224,51 @@ function token_valido($clave = "csrf_token")
         is_string($_SESSION[$clave]) &&
         is_string($_POST["csrf_token"]) &&
         hash_equals($_SESSION[$clave], $_POST["csrf_token"]);
+}
+
+/*
+   Atajos para los formularios de Laboratorios (clave de sesión "csrf_token"):
+   campo_csrf() va dentro del <form>, verificar_csrf() al inicio del script que lo recibe.
+*/
+function campo_csrf($clave = "csrf_token")
+{
+    return '<input type="hidden" name="csrf_token" value="' . e(token_formulario($clave)) . '">';
+}
+
+function verificar_csrf($volver = "", $clave = "csrf_token")
+{
+    if (!token_valido($clave)) {
+        mostrar_error("El formulario venció o no es válido. Vuelva a abrir la pantalla e intente de nuevo.", $volver);
+    }
+}
+
+/*
+   Nombre de un laboratorio: letras, números y espacios (también guion, punto y º),
+   hasta 50 caracteres, como "Laboratorio 7" o "Laboratorio Circular".
+   Recibe el nombre por referencia y lo deja limpio (sin espacios repetidos).
+   Devuelve "" si es válido o el mensaje de error.
+*/
+function validar_nombre_laboratorio(&$nombre)
+{
+    if (!is_string($nombre)) {
+        return "El nombre del laboratorio no es válido.";
+    }
+
+    $nombre = trim(preg_replace('/\s+/u', ' ', $nombre) ?? "");
+
+    if ($nombre === "") {
+        return "El nombre del laboratorio es obligatorio.";
+    }
+
+    if (mb_strlen($nombre) > 50) {
+        return "El nombre del laboratorio puede tener hasta 50 caracteres.";
+    }
+
+    if (!preg_match('/\A[\p{L}0-9][\p{L}0-9 .\-º°]*\z/u', $nombre)) {
+        return "El nombre solo puede tener letras, números y espacios (también guion, punto o º), y debe empezar con una letra o un número.";
+    }
+
+    return "";
 }
 
 /* Componentes que se pueden marcar en un ticket */

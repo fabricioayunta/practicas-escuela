@@ -7,6 +7,7 @@ if (!isset($_SESSION["pi_id_usuario"]) || ($_SESSION["pi_id_rol"] ?? 0) != 2) {
 }
 
 require_once "../conexion/conexion.php";
+require_once "../includes/funciones_pi.php";
 
 $id_usuario = (int)$_SESSION["pi_id_usuario"];
 
@@ -52,6 +53,7 @@ include "../includes/cabecera.php";
                 <th>Insumo</th>
                 <th>Cantidad</th>
                 <th>Fecha entrega</th>
+                <th>Devolver antes de</th>
                 <th>Fecha devolución</th>
                 <th>Estado</th>
             </tr>
@@ -60,7 +62,7 @@ include "../includes/cabecera.php";
 
         <?php if (mysqli_num_rows($resultado) === 0) { ?>
             <tr>
-                <td class="sin-datos" colspan="6">Todavía no pidió ningún insumo.</td>
+                <td class="sin-datos" colspan="7">Todavía no pidió ningún insumo.</td>
             </tr>
         <?php } ?>
 
@@ -75,6 +77,7 @@ include "../includes/cabecera.php";
                 </td>
                 <td><?php echo e($fila["cantidad"]); ?></td>
                 <td><?php echo date("d/m/Y H:i", strtotime($fila["fecha_entrega"])); ?></td>
+                <td><?php echo celda_fecha_estimada($fila); ?></td>
                 <td><?php echo $fila["fecha_devolucion"] !== null ? date("d/m/Y H:i", strtotime($fila["fecha_devolucion"])) : "—"; ?></td>
                 <td>
                     <span class="estado <?php echo clase_prestamo($fila["estado"]); ?>">

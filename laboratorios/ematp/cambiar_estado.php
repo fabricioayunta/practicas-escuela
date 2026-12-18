@@ -13,6 +13,9 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     exit();
 }
 
+/* Token de seguridad del formulario */
+verificar_csrf();
+
 $id_pc        = (int)($_POST["id_computadora"] ?? 0);
 $nuevo_estado = $_POST["nuevo_estado"] ?? "";
 $motivo       = trim($_POST["motivo"] ?? "");

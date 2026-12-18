@@ -22,7 +22,8 @@ include "../includes/cabecera.php";
 
 <div class="encabezado-pagina">
     <h1>Pedir un artículo</h1>
-    <p>El préstamo queda registrado a su nombre: <?php echo e($_SESSION["panol_nombre"] . " " . $_SESSION["panol_apellido"]); ?>.</p>
+    <p>El pedido queda registrado a su nombre: <?php echo e($_SESSION["panol_nombre"] . " " . $_SESSION["panol_apellido"]); ?>.
+       Las unidades quedan reservadas hasta que lo retire con el EMATP.</p>
 </div>
 
 <?php if (count($articulos) === 0) { ?>
