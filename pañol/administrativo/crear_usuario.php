@@ -6,7 +6,7 @@ if (!isset($_SESSION["panol_id_usuario"]) || ($_SESSION["panol_id_rol"] ?? 0) !=
     exit();
 }
 
-require_once "../conexion/conexion.php";
+require_once __DIR__ . "/../conexion/conexion.php";
 
 /* Módulo en el que estamos (3 = Herramientas): viene marcado por defecto */
 $moduloActual = 3;
@@ -14,7 +14,7 @@ $moduloActual = 3;
 $titulo = "Crear usuario";
 $menu   = "admin";
 
-include "../includes/cabecera.php";
+include __DIR__ . "/../includes/cabecera.php";
 ?>
 
 <div class="encabezado-pagina">
@@ -77,4 +77,4 @@ include "../includes/cabecera.php";
 
 </div>
 
-<?php include "../includes/pie.php"; ?>
+<?php include __DIR__ . "/../includes/pie.php"; ?>

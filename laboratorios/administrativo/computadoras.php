@@ -92,7 +92,7 @@ include "../includes/cabecera.php";
 <?php } ?>
 
 <div class="barra-acciones">
-    <a class="btn btn-exito" href="crear_computadora.php">+ Nueva computadora</a>
+    <a class="btn btn-exito" href="crear_computadora.php?laboratorio=<?php echo (int)$idLaboratorio; ?>">+ Nueva computadora</a>
     <a class="btn btn-secundario" href="inicio.php">← Volver al inicio</a>
 </div>
 
@@ -144,9 +144,13 @@ include "../includes/cabecera.php";
                 <td>
                     <div class="acciones">
                         <a class="btn btn-chico" href="editar_computadora.php?id=<?php echo e($fila["id_computadora"]); ?>">Editar</a>
-                        <a class="btn btn-peligro btn-chico"
-                           href="eliminar_computadora.php?id=<?php echo e($fila["id_computadora"]); ?>"
-                           onclick="return confirm('¿Seguro que desea eliminar esta computadora?');">Eliminar</a>
+                        <form action="eliminar_computadora.php" method="POST"
+                              onsubmit="return confirm('¿Seguro que desea eliminar la PC <?php echo (int)$fila["numero_pc"]; ?>? Se borran también sus componentes y su historial.');">
+                            <?php echo campo_csrf(); ?>
+                            <input type="hidden" name="id_computadora" value="<?php echo (int)$fila["id_computadora"]; ?>">
+                            <input type="hidden" name="id_laboratorio" value="<?php echo (int)$idLaboratorio; ?>">
+                            <button type="submit" class="btn-peligro btn-chico">Eliminar</button>
+                        </form>
                     </div>
                 </td>
             </tr>

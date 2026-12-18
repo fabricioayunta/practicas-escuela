@@ -13,8 +13,8 @@ if (
 }
 
 /* Conexión a la base de datos */
-require_once("../conexion/conexion.php");
-require_once("../includes/funciones_panol.php");
+require_once __DIR__ . "/../conexion/conexion.php";
+require_once __DIR__ . "/../includes/funciones_panol.php";
 
 /* Obtener y validar datos */
 $id           = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);

@@ -13,8 +13,8 @@ if (
 }
 
 /* Conexión a la base de datos */
-require_once("../conexion/conexion.php");
-require_once("../includes/funciones_panol.php");
+require_once __DIR__ . "/../conexion/conexion.php";
+require_once __DIR__ . "/../includes/funciones_panol.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: crear_prestamo.php");

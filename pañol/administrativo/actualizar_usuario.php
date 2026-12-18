@@ -20,7 +20,7 @@ if (
    CONEXIÓN
    ============================== */
 
-require_once "../conexion/conexion.php";
+require_once __DIR__ . "/../conexion/conexion.php";
 
 /* Módulo en el que estamos (3 = Herramientas) */
 $moduloActual = 3;

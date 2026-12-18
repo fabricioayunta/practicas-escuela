@@ -6,7 +6,7 @@ if (!isset($_SESSION["panol_id_usuario"]) || ($_SESSION["panol_id_rol"] ?? 0) !=
     exit();
 }
 
-require_once "../conexion/conexion.php";
+require_once __DIR__ . "/../conexion/conexion.php";
 
 $id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 if ($id === false || $id === null || $id <= 0) {
@@ -40,7 +40,7 @@ if (!$articulo) {
 $titulo = "Editar artículo";
 $menu   = "admin";
 
-include "../includes/cabecera.php";
+include __DIR__ . "/../includes/cabecera.php";
 ?>
 
 <div class="encabezado-pagina">
@@ -82,4 +82,4 @@ include "../includes/cabecera.php";
 
 </div>
 
-<?php include "../includes/pie.php"; ?>
+<?php include __DIR__ . "/../includes/pie.php"; ?>

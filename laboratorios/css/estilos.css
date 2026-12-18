@@ -399,6 +399,36 @@ resize: vertical;
 min-height: 130px;
 }
 
+/* Campo de contraseña con botón "Mostrar / Ocultar" (ver_contrasena.php) */
+.campo-contrasena {
+display: flex;
+gap: 8px;
+align-items: stretch;
+}
+
+.campo-contrasena input {
+flex: 1;
+min-width: 0;
+}
+
+/* Se repite .campo-contrasena para ganarle a reglas como ".login button { width: 100% }"
+   y al color blanco con !important de los botones comunes */
+.campo-contrasena .btn-ver-contrasena {
+flex: 0 0 auto;
+width: auto;
+min-width: 92px;
+padding: 10px 14px;
+background: var(--blanco);
+color: var(--azul-oscuro) !important;
+border: 2px solid var(--gris-borde);
+}
+
+.campo-contrasena .btn-ver-contrasena:hover,
+.campo-contrasena .btn-ver-contrasena[aria-pressed="true"] {
+background: var(--azul-claro);
+border-color: var(--azul);
+}
+
 .opciones {
 display: grid;
 grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));

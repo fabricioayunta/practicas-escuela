@@ -30,6 +30,8 @@ if ($idLaboratorio > 0) {
     $computadoras = mysqli_stmt_get_result($stmt);
 }
 
+$ok = $_GET["ok"] ?? "";
+
 $titulo = "Computadoras";
 $menu   = "ematp";
 
@@ -38,10 +40,17 @@ include "../includes/cabecera.php";
 
 <div class="encabezado-pagina">
     <h1>Computadoras</h1>
-    <p>Elija un laboratorio para ver sus computadoras.</p>
+    <p>Elija un laboratorio para ver, agregar o eliminar sus computadoras.</p>
 </div>
 
+<?php if ($ok === "creada") { ?>
+    <div class="alerta alerta-exito">La computadora se agregó correctamente.</div>
+<?php } elseif ($ok === "eliminada") { ?>
+    <div class="alerta alerta-exito">La computadora se eliminó correctamente.</div>
+<?php } ?>
+
 <div class="barra-acciones">
+    <a class="btn btn-exito" href="crear_computadora.php<?php echo $idLaboratorio > 0 ? "?laboratorio=" . $idLaboratorio : ""; ?>">+ Agregar computadora</a>
     <a class="btn btn-secundario" href="inicio.php">← Volver al inicio</a>
 </div>
 
@@ -98,7 +107,17 @@ include "../includes/cabecera.php";
                         <?php } ?>
                     </td>
                     <td>
-                        <a class="btn btn-chico" href="ver_computadora.php?id=<?php echo e($pc["id_computadora"]); ?>">Ver componentes</a>
+                        <div class="acciones">
+                            <a class="btn btn-chico" href="ver_computadora.php?id=<?php echo e($pc["id_computadora"]); ?>">Ver componentes</a>
+
+                            <form action="eliminar_computadora.php" method="POST"
+                                  onsubmit="return confirm('¿Seguro que desea eliminar la PC <?php echo (int)$pc["numero_pc"]; ?>? Se borran también sus componentes y su historial. Si solo dejó de funcionar, es mejor darla de baja.');">
+                                <?php echo campo_csrf(); ?>
+                                <input type="hidden" name="id_computadora" value="<?php echo (int)$pc["id_computadora"]; ?>">
+                                <input type="hidden" name="id_laboratorio" value="<?php echo (int)$idLaboratorio; ?>">
+                                <button type="submit" class="btn-peligro btn-chico">Eliminar</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             <?php } ?>

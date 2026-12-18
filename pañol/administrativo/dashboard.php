@@ -6,7 +6,7 @@ if (!isset($_SESSION["panol_id_usuario"]) || ($_SESSION["panol_id_rol"] ?? 0) !=
     exit();
 }
 
-require_once "../conexion/conexion.php";
+require_once __DIR__ . "/../conexion/conexion.php";
 
 /* Artículos */
 $totalArticulos = contar($conexion, "SELECT COUNT(*) AS total FROM articulos");
@@ -33,7 +33,7 @@ $ematp         = contar($conexion, $sqlUsuarios . " WHERE usuarios.id_rol = 3");
 $titulo = "Resumen";
 $menu   = "admin";
 
-include "../includes/cabecera.php";
+include __DIR__ . "/../includes/cabecera.php";
 ?>
 
 <div class="encabezado-pagina">
@@ -100,4 +100,4 @@ include "../includes/cabecera.php";
     <a class="btn btn-secundario" href="inicio.php">← Volver al inicio</a>
 </div>
 
-<?php include "../includes/pie.php"; ?>
+<?php include __DIR__ . "/../includes/pie.php"; ?>

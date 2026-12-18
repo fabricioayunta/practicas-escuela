@@ -242,7 +242,7 @@ entre módulos es lo que pueden hacer el EMATP y el profesor:
 | | Laboratorios | Máquinas de Impresión 3D | Herramientas |
 |---|---|---|---|
 | **Administrativo** | Resumen, Usuarios, Laboratorios, Computadoras, Tickets | Resumen, Usuarios, Repuestos (ABM), Préstamos de insumos (ver todos, registrar, devolver, eliminar) | Resumen, Usuarios, Artículos (ABM, alta/baja), Préstamos (ver todos, registrar, devolver) |
-| **EMATP** | Gestionar tickets, componentes y alta/baja de PCs, ver relevamientos | Registrar entregas y devoluciones de insumos, actualizar el stock de repuestos | Entregar pedidos (marcar retirado o cancelar), registrar préstamos y devoluciones (con su estado), consultar artículos |
+| **EMATP** | Gestionar tickets y componentes, agregar y eliminar computadoras de un laboratorio (igual que el administrativo), ver relevamientos | Registrar entregas y devoluciones de insumos, actualizar el stock de repuestos | Entregar pedidos (marcar retirado o cancelar), registrar préstamos y devoluciones (con su estado), consultar artículos |
 | **Profesor** | Crear tickets y ver los propios, relevar laboratorios | Pedir insumos a su nombre y ver sus préstamos | Pedir artículos disponibles a su nombre, cancelar pedidos sin retirar y ver sus préstamos |
 
 Los accesos se asignan desde **Usuarios → Crear / Editar** de cualquiera de los tres
@@ -311,6 +311,11 @@ Los tres módulos siguen las mismas prácticas que el módulo principal:
 - Las consultas con datos del usuario usan **sentencias preparadas**.
 - Los datos se validan también del lado del servidor y la salida se escapa con `e()`.
 - Los formularios que guardan datos llevan un token (`csrf_token`) propio de cada módulo.
+- Borrar una computadora se hace solo con un formulario POST con token (un enlace no
+  borra nada), y no se permite si la PC tiene tickets abiertos o pendientes.
+- Todos los campos de contraseña (inicios de sesión y alta o edición de usuarios) tienen
+  un botón **Mostrar / Ocultar** (`laboratorios/includes/ver_contrasena.php`, incluido
+  desde el pie de cada módulo). Al enviar el formulario la contraseña vuelve a ocultarse.
 
 Sigue siendo un trabajo práctico: no tiene, por ejemplo, límite de intentos de login ni
 registro de auditoría.

@@ -7,8 +7,8 @@ if (!isset($_SESSION["panol_id_usuario"]) || (int)($_SESSION["panol_id_rol"] ?? 
     exit();
 }
 
-require_once "../conexion/conexion.php";
-require_once "../includes/funciones_panol.php";
+require_once __DIR__ . "/../conexion/conexion.php";
+require_once __DIR__ . "/../includes/funciones_panol.php";
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: mis_prestamos.php");

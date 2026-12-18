@@ -271,6 +271,157 @@ function validar_nombre_laboratorio(&$nombre)
     return "";
 }
 
+/*
+   Agrega una computadora a un laboratorio (la usan el administrativo y el EMATP).
+   $numeroIngresado es el texto del formulario (de 1 a 99).
+   Devuelve "" si salió bien o el mensaje de error.
+*/
+function agregar_computadora($conexion, $id_laboratorio, $numeroIngresado)
+{
+    if ($id_laboratorio === false || $id_laboratorio === null || $id_laboratorio <= 0) {
+        return "Debe elegir un laboratorio.";
+    }
+
+    if (!is_string($numeroIngresado) || !preg_match('/\A[0-9]{1,2}\z/', $numeroIngresado) || (int)$numeroIngresado < 1) {
+        return "El número de computadora debe estar entre 1 y 99, sin comillas ni otros caracteres.";
+    }
+
+    $numero = (int)$numeroIngresado;
+
+    $stmt = mysqli_prepare($conexion, "SELECT id_laboratorio FROM laboratorios WHERE id_laboratorio = ?");
+
+    if (!$stmt) {
+        error_log(mysqli_error($conexion));
+        return "No se pudo validar el laboratorio.";
+    }
+
+    mysqli_stmt_bind_param($stmt, "i", $id_laboratorio);
+    mysqli_stmt_execute($stmt);
+    $existe = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+
+    if (!$existe) {
+        return "El laboratorio seleccionado no existe.";
+    }
+
+    mysqli_begin_transaction($conexion);
+
+    $stmt = mysqli_prepare(
+        $conexion,
+        "INSERT INTO computadoras (id_laboratorio, numero_pc, estado) VALUES (?, ?, 'Alta')"
+    );
+
+    if (!$stmt) {
+        error_log(mysqli_error($conexion));
+        mysqli_rollback($conexion);
+        return "No se pudo guardar la computadora.";
+    }
+
+    mysqli_stmt_bind_param($stmt, "ii", $id_laboratorio, $numero);
+
+    if (!mysqli_stmt_execute($stmt)) {
+        $codigo = mysqli_stmt_errno($stmt);
+        mysqli_stmt_close($stmt);
+        mysqli_rollback($conexion);
+
+        return $codigo == 1062
+            ? "Ya existe la PC " . $numero . " en ese laboratorio."
+            : "No se pudo guardar la computadora.";
+    }
+
+    $id_computadora = mysqli_insert_id($conexion);
+    mysqli_stmt_close($stmt);
+
+    /* Ficha de componentes vacía (así después se puede completar y editar) */
+    $stmt = mysqli_prepare($conexion, "INSERT INTO componentes (id_computadora) VALUES (?)");
+
+    if (!$stmt) {
+        mysqli_rollback($conexion);
+        return "No se pudo guardar la computadora.";
+    }
+
+    mysqli_stmt_bind_param($stmt, "i", $id_computadora);
+    $ok = mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+
+    if (!$ok) {
+        mysqli_rollback($conexion);
+        return "No se pudo guardar la computadora.";
+    }
+
+    mysqli_commit($conexion);
+
+    return "";
+}
+
+/*
+   Elimina una computadora con sus componentes e historial
+   (la usan el administrativo y el EMATP).
+   No se elimina si tiene tickets abiertos o pendientes: perderían a qué PC se refieren.
+   Devuelve "" si salió bien o el mensaje de error.
+*/
+function eliminar_computadora($conexion, $id_computadora)
+{
+    $stmt = mysqli_prepare(
+        $conexion,
+        "SELECT COUNT(*) AS total FROM tickets
+         WHERE id_computadora = ? AND estado IN ('Abierto', 'Pendiente')"
+    );
+
+    if (!$stmt) {
+        error_log(mysqli_error($conexion));
+        return "Error al eliminar la computadora.";
+    }
+
+    mysqli_stmt_bind_param($stmt, "i", $id_computadora);
+    mysqli_stmt_execute($stmt);
+    $fila = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+    mysqli_stmt_close($stmt);
+
+    if ((int)($fila["total"] ?? 0) > 0) {
+        return "No se puede eliminar: la computadora tiene tickets abiertos o pendientes. Ciérrelos primero, o désela de baja si ya no funciona.";
+    }
+
+    mysqli_begin_transaction($conexion);
+
+    $consultas = [
+        "DELETE FROM componentes WHERE id_computadora = ?",
+        "DELETE FROM historial_computadoras WHERE id_computadora = ?",
+        "DELETE FROM computadoras WHERE id_computadora = ?",
+    ];
+
+    foreach ($consultas as $indice => $sql) {
+
+        $stmt = mysqli_prepare($conexion, $sql);
+
+        if (!$stmt) {
+            mysqli_rollback($conexion);
+            return "Error al eliminar la computadora.";
+        }
+
+        mysqli_stmt_bind_param($stmt, "i", $id_computadora);
+        $ok = mysqli_stmt_execute($stmt);
+
+        /* La última consulta tiene que haber borrado la computadora */
+        if ($ok && $indice === count($consultas) - 1 && mysqli_stmt_affected_rows($stmt) === 0) {
+            mysqli_stmt_close($stmt);
+            mysqli_rollback($conexion);
+            return "La computadora no existe.";
+        }
+
+        mysqli_stmt_close($stmt);
+
+        if (!$ok) {
+            mysqli_rollback($conexion);
+            return "Error al eliminar la computadora.";
+        }
+    }
+
+    mysqli_commit($conexion);
+
+    return "";
+}
+
 /* Componentes que se pueden marcar en un ticket */
 function componentes_internos()
 {
