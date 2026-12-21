@@ -3,13 +3,21 @@
 |--------------------------------------------------------------------------
 | CONEXIÓN A LA BASE DE DATOS
 |--------------------------------------------------------------------------
-| Base de datos vigente: inventariocomputadorasA
+| La usan los tres módulos (impresion3d y pañol incluyen este archivo).
+|
+| Los datos del servidor van en credenciales.php, en esta misma carpeta, y no
+| acá: este archivo está en GitHub y ese no (ver credenciales.ejemplo.php).
+| Si credenciales.php no existe, se usan los datos locales de XAMPP.
 */
 
 $servidor   = "localhost";
 $usuario    = "root";
 $contrasena = "";
 $base_datos = "inventariocomputadorasA";
+
+if (is_file(__DIR__ . "/credenciales.php")) {
+    require __DIR__ . "/credenciales.php";
+}
 
 /*
    PHP 8.1 o superior lanza excepciones cuando falla una consulta.

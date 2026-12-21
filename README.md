@@ -45,6 +45,12 @@ Son las contraseñas de la base que se importa desde `inventariocomputadorasA.sq
 Para probar el EMATP o el profesor en Herramientas, el administrativo tiene que
 marcarles ese módulo en **Usuarios → Editar**.
 
+### Datos de conexión en el servidor
+
+Los datos reales van en `laboratorios/conexion/credenciales.php`, que **no está en GitHub**
+(copiar `credenciales.ejemplo.php` y completarlo). Los tres módulos usan esa conexión. Si el
+archivo no existe, se usan los datos locales de XAMPP.
+
 ### Si la base ya estaba instalada
 
 Las bases instaladas antes de estos cambios necesitan tablas y columnas nuevas. Todo
